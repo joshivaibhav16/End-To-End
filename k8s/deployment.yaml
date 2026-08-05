@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aws-application-demo
+  labels:
+    app: aws-application-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aws-application-demo
+  template:
+    metadata:
+      labels:
+        app: aws-application-demo
+    spec:
+      containers:
+        - name: aws-application-demo
+          image: aws-application:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: aws-application-demo-config
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
